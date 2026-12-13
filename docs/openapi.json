@@ -1,0 +1,1504 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SAI 线索初判服务",
+    "description": "线索初判服务：手动触发、CRM 事件自动触发、企业信息补全采纳后复算、程序评分与分档、L1 复核队列、业务员改档与 CRM 写回。",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "ops"
+        ],
+        "summary": "Healthz",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sai/scorecard": {
+      "get": {
+        "tags": [
+          "sai"
+        ],
+        "summary": "Get Scorecard",
+        "operationId": "get_scorecard_api_sai_scorecard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScorecardResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sai/assess-quota": {
+      "get": {
+        "tags": [
+          "sai"
+        ],
+        "summary": "Get Assess Quota",
+        "operationId": "get_assess_quota_api_sai_assess_quota_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sai/leads/{lead_id}/assess": {
+      "post": {
+        "tags": [
+          "sai"
+        ],
+        "summary": "Assess Lead",
+        "operationId": "assess_lead_api_sai_leads__lead_id__assess_post",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sai/leads/{lead_id}/assessment": {
+      "get": {
+        "tags": [
+          "sai"
+        ],
+        "summary": "Get Lead Assessment",
+        "operationId": "get_lead_assessment_api_sai_leads__lead_id__assessment_get",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sai/leads/{lead_id}/assessment/{task_id}/confirm": {
+      "post": {
+        "tags": [
+          "sai"
+        ],
+        "summary": "Confirm Assessment",
+        "operationId": "confirm_assessment_api_sai_leads__lead_id__assessment__task_id__confirm_post",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sai/events/crm": {
+      "post": {
+        "tags": [
+          "sai"
+        ],
+        "summary": "Receive Crm Event",
+        "operationId": "receive_crm_event_api_sai_events_crm_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventAckResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/crm/leads": {
+      "post": {
+        "tags": [
+          "crm-stub"
+        ],
+        "summary": "Create Lead",
+        "operationId": "create_lead_api_crm_leads_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/crm/leads/{lead_id}/enrichment/accept": {
+      "post": {
+        "tags": [
+          "crm-stub"
+        ],
+        "summary": "Accept Enrichment",
+        "operationId": "accept_enrichment_api_crm_leads__lead_id__enrichment_accept_post",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrichmentAcceptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrichmentAcceptResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/crm/leads/{lead_id}": {
+      "get": {
+        "tags": [
+          "crm-stub"
+        ],
+        "summary": "Read Lead",
+        "operationId": "read_lead_api_crm_leads__lead_id__get",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AssessResponse": {
+        "properties": {
+          "lead_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lead Id"
+          },
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "task_status": {
+            "type": "string",
+            "title": "Task Status"
+          },
+          "trigger_type": {
+            "type": "string",
+            "title": "Trigger Type"
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/AssessmentOut"
+          },
+          "review": {
+            "$ref": "#/components/schemas/ReviewOut"
+          },
+          "quota": {
+            "$ref": "#/components/schemas/QuotaOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lead_id",
+          "task_id",
+          "task_status",
+          "trigger_type",
+          "assessment",
+          "review",
+          "quota"
+        ],
+        "title": "AssessResponse"
+      },
+      "AssessmentOut": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Version Id"
+          },
+          "version_no": {
+            "type": "integer",
+            "title": "Version No"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "trigger_type": {
+            "type": "string",
+            "title": "Trigger Type"
+          },
+          "trigger_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Ref"
+          },
+          "scorecard_version": {
+            "type": "string",
+            "title": "Scorecard Version"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "grade": {
+            "type": "string",
+            "title": "Grade"
+          },
+          "grade_label": {
+            "type": "string",
+            "title": "Grade Label"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionOut"
+            },
+            "type": "array",
+            "title": "Dimensions"
+          },
+          "computed_at": {
+            "type": "string",
+            "title": "Computed At"
+          },
+          "gateway": {
+            "type": "object",
+            "title": "Gateway"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/VersionSummaryOut"
+            },
+            "type": "array",
+            "title": "Versions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "version_id",
+          "version_no",
+          "source",
+          "trigger_type",
+          "scorecard_version",
+          "score",
+          "grade",
+          "grade_label",
+          "dimensions",
+          "computed_at",
+          "gateway"
+        ],
+        "title": "AssessmentOut"
+      },
+      "AssessmentView": {
+        "properties": {
+          "lead_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lead Id"
+          },
+          "has_assessment": {
+            "type": "boolean",
+            "title": "Has Assessment"
+          },
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quota": {
+            "$ref": "#/components/schemas/QuotaOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lead_id",
+          "has_assessment",
+          "quota"
+        ],
+        "title": "AssessmentView"
+      },
+      "ConfirmRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Reason",
+            "description": "修改原因，必填，最多 100 字"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionEdit"
+            },
+            "type": "array",
+            "title": "Dimensions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ConfirmRequest"
+      },
+      "ConfirmResponse": {
+        "properties": {
+          "lead_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lead Id"
+          },
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "human_edit_version_created": {
+            "type": "boolean",
+            "title": "Human Edit Version Created"
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/AssessmentOut"
+          },
+          "review": {
+            "$ref": "#/components/schemas/ReviewOut"
+          },
+          "writeback": {
+            "$ref": "#/components/schemas/WritebackOut"
+          },
+          "quota": {
+            "$ref": "#/components/schemas/QuotaOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lead_id",
+          "task_id",
+          "human_edit_version_created",
+          "assessment",
+          "review",
+          "writeback",
+          "quota"
+        ],
+        "title": "ConfirmResponse"
+      },
+      "DimensionEdit": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Key"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "level"
+        ],
+        "title": "DimensionEdit"
+      },
+      "DimensionOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceOut"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "level",
+          "weight",
+          "points",
+          "evidence"
+        ],
+        "title": "DimensionOut"
+      },
+      "EnrichmentAcceptRequest": {
+        "properties": {
+          "enrichment": {
+            "type": "object",
+            "title": "Enrichment"
+          },
+          "risk_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Risk Flags"
+          },
+          "site_visits": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Site Visits",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "EnrichmentAcceptRequest"
+      },
+      "EnrichmentAcceptResponse": {
+        "properties": {
+          "lead": {
+            "$ref": "#/components/schemas/LeadOut"
+          },
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/EventDeliveryOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lead",
+          "event_id",
+          "delivery"
+        ],
+        "title": "EnrichmentAcceptResponse"
+      },
+      "EventAckResponse": {
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted"
+          },
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "quota": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuotaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "accepted",
+          "event_id",
+          "result"
+        ],
+        "title": "EventAckResponse"
+      },
+      "EventDeliveryOut": {
+        "properties": {
+          "status_code": {
+            "type": "integer",
+            "title": "Status Code"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status_code",
+          "result"
+        ],
+        "title": "EventDeliveryOut"
+      },
+      "EvidenceOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "ref"
+        ],
+        "title": "EvidenceOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LeadCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "industry": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Industry",
+            "default": ""
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Region",
+            "default": ""
+          },
+          "employee_count": {
+            "type": "integer",
+            "maximum": 2000000.0,
+            "minimum": 0.0,
+            "title": "Employee Count",
+            "default": 0
+          },
+          "annual_revenue_cents": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Annual Revenue Cents",
+            "default": 0
+          },
+          "intent_level": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Intent Level",
+            "default": "unknown"
+          },
+          "source_channel": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Source Channel",
+            "default": "unknown"
+          },
+          "contact_title": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Contact Title",
+            "default": ""
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "site_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Id"
+          },
+          "external_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Ref"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "LeadCreateRequest"
+      },
+      "LeadCreateResponse": {
+        "properties": {
+          "lead": {
+            "$ref": "#/components/schemas/LeadOut"
+          },
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/EventDeliveryOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lead",
+          "event_id",
+          "delivery"
+        ],
+        "title": "LeadCreateResponse"
+      },
+      "LeadOut": {
+        "properties": {
+          "lead_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lead Id"
+          },
+          "org_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Org Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "industry": {
+            "type": "string",
+            "title": "Industry"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "employee_count": {
+            "type": "integer",
+            "title": "Employee Count"
+          },
+          "annual_revenue_cents": {
+            "type": "integer",
+            "title": "Annual Revenue Cents"
+          },
+          "intent_level": {
+            "type": "string",
+            "title": "Intent Level"
+          },
+          "source_channel": {
+            "type": "string",
+            "title": "Source Channel"
+          },
+          "contact_title": {
+            "type": "string",
+            "title": "Contact Title"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "enrichment": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enrichment"
+          },
+          "ai_grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Grade"
+          },
+          "ai_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Score"
+          },
+          "ai_assessed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Assessed At"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lead_id",
+          "org_id",
+          "name",
+          "industry",
+          "region",
+          "employee_count",
+          "annual_revenue_cents",
+          "intent_level",
+          "source_channel",
+          "contact_title",
+          "created_at"
+        ],
+        "title": "LeadOut"
+      },
+      "QuotaOut": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "remaining": {
+            "type": "integer",
+            "title": "Remaining"
+          },
+          "auto_allowed": {
+            "type": "boolean",
+            "title": "Auto Allowed"
+          },
+          "manual_allowed": {
+            "type": "boolean",
+            "title": "Manual Allowed"
+          },
+          "stat_date": {
+            "type": "string",
+            "title": "Stat Date"
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit",
+          "used",
+          "remaining",
+          "auto_allowed",
+          "manual_allowed",
+          "stat_date",
+          "hint"
+        ],
+        "title": "QuotaOut"
+      },
+      "ReviewOut": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "reviewer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Reviewer Id"
+          },
+          "reviewer_role": {
+            "type": "string",
+            "title": "Reviewer Role"
+          },
+          "queued_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queued At"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "confirmed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed By"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "status",
+          "reviewer_id",
+          "reviewer_role"
+        ],
+        "title": "ReviewOut"
+      },
+      "ScorecardBandOut": {
+        "properties": {
+          "grade": {
+            "type": "string",
+            "title": "Grade"
+          },
+          "min_score": {
+            "type": "integer",
+            "title": "Min Score"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grade",
+          "min_score",
+          "label"
+        ],
+        "title": "ScorecardBandOut"
+      },
+      "ScorecardDimensionOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "level_rule": {
+            "type": "string",
+            "title": "Level Rule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "weight",
+          "description",
+          "level_rule"
+        ],
+        "title": "ScorecardDimensionOut"
+      },
+      "ScorecardLevelOut": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "points",
+          "label"
+        ],
+        "title": "ScorecardLevelOut"
+      },
+      "ScorecardResponse": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/ScorecardDimensionOut"
+            },
+            "type": "array",
+            "title": "Dimensions"
+          },
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/ScorecardBandOut"
+            },
+            "type": "array",
+            "title": "Bands"
+          },
+          "level_points": {
+            "items": {
+              "$ref": "#/components/schemas/ScorecardLevelOut"
+            },
+            "type": "array",
+            "title": "Level Points"
+          },
+          "reviewer_policy": {
+            "type": "string",
+            "title": "Reviewer Policy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "dimensions",
+          "bands",
+          "level_points",
+          "reviewer_policy"
+        ],
+        "title": "ScorecardResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VersionSummaryOut": {
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Version Id"
+          },
+          "version_no": {
+            "type": "integer",
+            "title": "Version No"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "grade": {
+            "type": "string",
+            "title": "Grade"
+          },
+          "scorecard_version": {
+            "type": "string",
+            "title": "Scorecard Version"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "edit_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edit Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version_id",
+          "version_no",
+          "source",
+          "score",
+          "grade",
+          "scorecard_version",
+          "created_at"
+        ],
+        "title": "VersionSummaryOut"
+      },
+      "WritebackFieldOut": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "old_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Value"
+          },
+          "new_value": {
+            "type": "string",
+            "title": "New Value"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "new_value",
+          "status"
+        ],
+        "title": "WritebackFieldOut"
+      },
+      "WritebackOut": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Batch Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/WritebackFieldOut"
+            },
+            "type": "array",
+            "title": "Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "status",
+          "fields"
+        ],
+        "title": "WritebackOut"
+      }
+    }
+  }
+}

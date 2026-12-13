@@ -1,0 +1,106 @@
+$ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe scripts/demo_flow.py
+exit_code=0
+recorded_at=2026-12-13T02:24:21.194337+00:00
+
+
+## 1. CRM stub created a lead and delivered lead.created
+{
+  "lead_id": "2cfc78d8-8bcb-47fa-ba58-e47f66d27d70",
+  "event_id": "54393137-e26f-45d2-8941-c07a6ef195ca",
+  "delivery": {
+    "status_code": 202,
+    "result": "assessed",
+    "detail": "task:b315f5be-400a-437b-9228-34d6826dd580"
+  },
+  "ai_grade_before_confirm": null
+}
+
+## 2. Automatic assessment produced by the event subscription
+{
+  "trigger_type": "lead_created",
+  "scorecard_version": "SAI-LEAD-V1",
+  "score": 91,
+  "grade": "S",
+  "grade_label": "优先跟进",
+  "levels": {
+    "industry_fit": "A",
+    "scale_fit": "A",
+    "intent_signal": "A",
+    "decision_access": "B",
+    "risk_control": "C"
+  },
+  "review": {
+    "level": "L1",
+    "status": "pending",
+    "reviewer_id": "1e2d3c4b-5a69-4788-9a0b-1c2d3e4f5a61",
+    "reviewer_role": "lead_owner",
+    "queued_at": "2026-12-13T02:24:20Z",
+    "confirmed_at": null,
+    "confirmed_by": null,
+    "reason": null
+  }
+}
+
+## 3. Manual trigger appended a new AI version
+{
+  "task_id": "c787f7a9-59c2-4cd4-967e-8a99aefa3c70",
+  "trigger_type": "manual",
+  "version_no": 2,
+  "score": 91,
+  "quota": {
+    "limit": 300,
+    "used": 1,
+    "remaining": 299,
+    "auto_allowed": true,
+    "manual_allowed": true,
+    "stat_date": "2026-12-13",
+    "hint": "今日自动触发已用 1/300 次，剩余 299 次。"
+  }
+}
+
+## 4. L1 confirmation with one dimension edit
+{
+  "human_edit_version_created": true,
+  "version_no": 3,
+  "source": "human_edit",
+  "score": 97,
+  "writeback": {
+    "batch_id": "8b79e810-b0be-47c3-b069-0e4a488405c1",
+    "status": "succeeded",
+    "fields": [
+      {
+        "field": "ai_grade",
+        "old_value": null,
+        "new_value": "S",
+        "status": "succeeded"
+      },
+      {
+        "field": "ai_score",
+        "old_value": null,
+        "new_value": "97",
+        "status": "succeeded"
+      }
+    ]
+  },
+  "review_status": "confirmed"
+}
+
+## 5. CRM lead fields after write-back
+{
+  "ai_grade": "S",
+  "ai_score": 97,
+  "ai_assessed_at": "2026-12-13T02:24:20Z"
+}
+
+## 6. Daily automatic-trigger quota
+{
+  "limit": 300,
+  "used": 1,
+  "remaining": 299,
+  "auto_allowed": true,
+  "manual_allowed": true,
+  "stat_date": "2026-12-13",
+  "hint": "今日自动触发已用 1/300 次，剩余 299 次。"
+}
+
+DEMO_FLOW_OK

@@ -1,0 +1,5 @@
+$ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe scripts/export_openapi.py
+exit_code=0
+recorded_at=2026-12-13T02:24:22.415120+00:00
+
+openapi_written=docs\openapi.json paths=10
