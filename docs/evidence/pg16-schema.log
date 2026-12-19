@@ -1,0 +1,32 @@
+$ python scripts/pg_probe.py
+exit_code=0
+recorded_at=2026-12-19T07:27:09.713236+00:00
+
+database=a0_2558_r1
+server_version=PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit
+alembic_revision=0002_task_type
+table=crm_leads columns=21
+table=sai_assessment_tasks columns=18
+table=sai_assessment_versions columns=19
+table=sai_auto_trigger_counters columns=9
+table=sai_event_inbox columns=16
+table=sai_review_queue columns=18
+table=sai_writeback_log columns=17
+task_type: type=character varying nullable=NO default='lead_assess'::character varying
+unique_constraint=uq_sai_counter_org_day table=sai_auto_trigger_counters
+unique_constraint=uq_sai_version_lead_no table=sai_assessment_versions
+index=CREATE INDEX ix_crm_leads_org_id ON public.crm_leads USING btree (org_id)
+index=CREATE INDEX ix_sai_assessment_tasks_lead_id ON public.sai_assessment_tasks USING btree (lead_id)
+index=CREATE INDEX ix_sai_assessment_tasks_org_id ON public.sai_assessment_tasks USING btree (org_id)
+index=CREATE INDEX ix_sai_assessment_versions_lead_id ON public.sai_assessment_versions USING btree (lead_id)
+index=CREATE INDEX ix_sai_assessment_versions_org_id ON public.sai_assessment_versions USING btree (org_id)
+index=CREATE INDEX ix_sai_assessment_versions_task_id ON public.sai_assessment_versions USING btree (task_id)
+index=CREATE INDEX ix_sai_auto_trigger_counters_org_id ON public.sai_auto_trigger_counters USING btree (org_id)
+index=CREATE UNIQUE INDEX ix_sai_event_inbox_event_id ON public.sai_event_inbox USING btree (event_id)
+index=CREATE INDEX ix_sai_event_inbox_org_id ON public.sai_event_inbox USING btree (org_id)
+index=CREATE INDEX ix_sai_review_queue_lead_id ON public.sai_review_queue USING btree (lead_id)
+index=CREATE INDEX ix_sai_review_queue_org_id ON public.sai_review_queue USING btree (org_id)
+index=CREATE INDEX ix_sai_review_queue_task_id ON public.sai_review_queue USING btree (task_id)
+index=CREATE INDEX ix_sai_writeback_log_batch_id ON public.sai_writeback_log USING btree (batch_id)
+index=CREATE INDEX ix_sai_writeback_log_lead_id ON public.sai_writeback_log USING btree (lead_id)
+index=CREATE INDEX ix_sai_writeback_log_org_id ON public.sai_writeback_log USING btree (org_id)

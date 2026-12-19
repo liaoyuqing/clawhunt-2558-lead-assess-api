@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from app.crm.events import ENRICHMENT_ACCEPTED, LEAD_CREATED, sign_body
 from app.models import AssessmentTask, AssessmentVersion, EventInbox
+from app.util import ensure_utc, utcnow
 from tests.helpers import (
     ORG_A,
     SALES_A,
@@ -34,7 +35,8 @@ def _event(event_type: str, lead_id: str, payload: dict | None = None, event_id=
     }
 
 
-def test_lead_created_triggers_ai_assessment(client):
+def test_lead_created_triggers_ai_assessment(client, app):
+    """lead.created -> a lead_assess task within 60 s; ModelGatewayStub is the FakeLLM."""
     created = create_lead(client)
     lead = created["lead"]
     assert created["delivery"]["status_code"] == 202
@@ -49,6 +51,35 @@ def test_lead_created_triggers_ai_assessment(client):
     assert assessment["trigger_ref"] == created["event_id"]
     assert assessment["review"]["reviewer_id"] == str(SALES_A)
     assert view["quota"]["used"] == 1
+
+    # The model task carries the S5-GW review-queue task type and was created
+    # inside the one-minute window measured from the event timestamp.
+    with app.state.session_factory() as session:
+        inbox = session.scalar(
+            select(EventInbox).where(EventInbox.event_id == created["event_id"])
+        )
+        task = session.scalar(
+            select(AssessmentTask).where(
+                AssessmentTask.lead_id == uuid.UUID(lead["lead_id"])
+            )
+        )
+    assert inbox is not None and inbox.status == "processed"
+    assert task is not None
+    assert str(task.id) == assessment["task_id"]
+    assert task.task_type == "lead_assess"
+    assert task.trigger_type == "lead_created"
+    assert task.trigger_ref == created["event_id"]
+    assert task.status == "succeeded"
+    event_at = ensure_utc(inbox.occurred_at)
+    task_created_at = ensure_utc(task.created_at)
+    task_finished_at = ensure_utc(task.finished_at)
+    assert event_at is not None
+    assert task_created_at is not None and task_finished_at is not None
+    assert event_at <= task_created_at <= task_finished_at
+    assert task_created_at - event_at <= timedelta(minutes=1)
+    assert task_finished_at - event_at <= timedelta(minutes=1)
+    # The task creation time also agrees with the wall clock at assertion time.
+    assert abs(utcnow() - task_created_at) <= timedelta(minutes=1)
 
 
 def test_event_without_signature_rejected(client):

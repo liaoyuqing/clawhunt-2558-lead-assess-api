@@ -1,13 +1,13 @@
-$ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe scripts/verify_schema.py E:\AI接单\Clawhunt\delivery\work\2558\repo\var\alembic_check.db
+$ python scripts/verify_schema.py <repo>\var\alembic_check.db
 exit_code=0
-recorded_at=2026-12-13T02:24:18.806609+00:00
+recorded_at=2026-12-19T07:26:54.272286+00:00
 
 table=crm_leads columns=21
-table=sai_assessment_tasks columns=17
+table=sai_assessment_tasks columns=18
 table=sai_assessment_versions columns=19
 table=sai_auto_trigger_counters columns=9
 table=sai_event_inbox columns=16
 table=sai_review_queue columns=18
 table=sai_writeback_log columns=17
-alembic_revision=0001_initial
+alembic_revision=0002_task_type
 schema_ok tables=7

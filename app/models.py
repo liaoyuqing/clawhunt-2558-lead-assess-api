@@ -20,6 +20,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db import Base
 from app.util import utcnow
 
+# S5-GW review-queue task type naming: one model task for one lead assessment.
+TASK_TYPE_LEAD_ASSESS = "lead_assess"
+
 
 class AuditMixin:
     """Columns required on every business table by the platform convention."""
@@ -85,6 +88,12 @@ class AssessmentTask(Base, AuditMixin):
 
     lead_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("crm_leads.id"), nullable=False, index=True
+    )
+    task_type: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default=TASK_TYPE_LEAD_ASSESS,
+        server_default=TASK_TYPE_LEAD_ASSESS,
     )
     trigger_type: Mapped[str] = mapped_column(String(32), nullable=False)
     trigger_ref: Mapped[str | None] = mapped_column(String(64), nullable=True)

@@ -28,13 +28,13 @@ app/
   db.py           SQLAlchemy 引擎与会话
   main.py         FastAPI 应用工厂
   model_gateway.py S5-GW 模型网关桩（确定性规则，输出维度等级与证据）
-  models.py       8 张业务表
+  models.py       7 张业务表
   presenters.py   ORM -> 响应模型
   schemas.py      Pydantic 请求/响应模型
   scorecard.py    评分卡 SAI-LEAD-V1
-migrations/       Alembic 迁移（0001_initial）
-scripts/          demo_flow、export_openapi、verify_schema、run_evidence
-tests/            55 条 pytest 用例
+migrations/       Alembic 迁移（0001_initial、0002_task_type）
+scripts/          demo_flow、export_openapi、verify_schema、pg_probe、run_evidence
+tests/            56 条 pytest 用例
 docs/             架构、事件契约、评分卡、测试计划与实测证据
 ```
 
@@ -53,7 +53,22 @@ $env:CRM_EVENT_SIGNING_SECRET = "demo-signing-secret"
 .venv\Scripts\python -m uvicorn app.main:app --port 8000
 ```
 
-生产使用 PostgreSQL 16：把 `SAI_DATABASE_URL` 换成 PostgreSQL 驱动形式，主机、库名、账号与口令分别由部署方注入，口令不写进仓库与文档。本单不带 pgvector 向量字段，pgvector 扩展由平台侧统一启用。
+生产使用 PostgreSQL 16：把 `SAI_DATABASE_URL` 换成 PostgreSQL 驱动形式（`postgresql+psycopg://...`），主机、库名、账号与口令分别由部署方注入，口令不写进仓库与文档。本单不带 pgvector 向量字段，pgvector 扩展由平台侧统一启用。
+
+### 在 PostgreSQL 16 上运行测试
+
+默认不设 `SAI_DATABASE_URL` 时，测试仍为每个用例创建独立 SQLite 临时库；设置后同一套用例改为连接该 PostgreSQL 16 库，并拒绝非 16 的服务器版本。 `pyproject.toml` 已声明运行时依赖 `psycopg[binary]`。
+
+```powershell
+# 示例连接串：实际主机、库名、账号与口令由部署方在进程中注入，不写入仓库
+$env:SAI_DATABASE_URL = "postgresql+psycopg://sai_app@db.example.com:5432/sai_test"
+python -m alembic upgrade head   # 先在该库升级到 head（0002_task_type）
+python -m pytest tests --cov=app --cov-report=term-missing
+```
+
+PG 模式下测试不执行 `create_all`，完全复用 `alembic upgrade head` 得到的表结构；每个用例开始前对 7 张业务表执行 `TRUNCATE ... RESTART IDENTITY CASCADE`，`alembic_version` 保留。若 `alembic_version` 缺失，测试会话立即退出并提示先迁移。pytest 启动头会打印数据库名、迁移版本与 `SELECT version()` 的服务器版本；`scripts/pg_probe.py` 只读输出同一信息，并核对唯一约束与唯一索引。
+
+`SAI_PG_DATABASE_URL` 指向已迁移的 PostgreSQL 16 库时，`python scripts/run_evidence.py` 会同时重生成 SQLite 与 PG16 两组证据（`docs/evidence/pg16-*.log`）；连接串只从环境读取，不写日志。
 
 ## 配置项（只读环境变量）
 
@@ -149,6 +164,7 @@ POST /api/sai/leads/{lead_id}/assessment/{task_id}/confirm
 
 ## 复核队列
 
+- 模型任务统一标 `task_type=lead_assess`（与 S5-GW 复核队列的 `lead_assess` 任务类型一致，属 L1）；`trigger_type` 保留触发来源：`manual`、`lead_created`、`enrichment_accepted`。手动与两种事件触发的模型任务写入同一列。
 - 初判成功后写入 `sai_review_queue`，`level=L1`、`status=pending`。
 - 复核人：线索已分配时为 `owner_id`（角色 `lead_owner`）；未分配时取 IAM 招商主管（角色 `bd_supervisor`）。
 - 只有复核人、招商主管或管理员可以确认；其他业务员返回 403 `reviewer_only`。
@@ -204,13 +220,17 @@ POST /api/sai/leads/{lead_id}/assessment/{task_id}/confirm
 | S2-CRM 写回 | `app/services/writeback.py` 的 `CrmWritePort` / `StubCrmWritePort` | 实现 `update_ai_fields` 调 CRM 写接口，保持同事务或改为可补偿的两阶段 |
 | S2-CRM 事件 | `app/crm/events.py`、`app/crm/publisher.py` | 保留事件结构与签名算法，投递改为 CRM 消息总线 |
 | S2-IAM 复核人 | `app/iam/stub.py` 的 `IamStub.bd_supervisor_id` | 改为 IAM 组织主管查询 |
-| S5-GW 模型网关 | `app/model_gateway.py` 的 `ModelGatewayStub.assess` | 改为网关客户端，返回同样的维度等级与证据结构 |
+| S5-GW 模型网关 | `app/model_gateway.py` 的 `ModelGatewayStub.assess`（测试与演示用假模型，即 FakeLLM） | 改为网关客户端，返回同样的维度等级与证据结构 |
+
+测试用假模型：`ModelGatewayStub`（`provider=s5-gw-stub`、`model=sai-lead-assess-v1`）按确定性规则返回五维度等级与证据，集成测试不调用任何外部模型服务；`test_lead_created_triggers_ai_assessment` 与 `test_manual_task_is_lead_assess_type` 都经它生成任务。
 
 本单以数据库条件更新实现配额原子性，未引入 Redis 运行时依赖；若后续改为异步任务队列，接入点是 `AssessmentService.run`，任务表与状态机保持不变。
 
 ## 数据库与迁移
 
-业务表：`crm_leads`、`sai_assessment_tasks`、`sai_assessment_versions`、`sai_review_queue`、`sai_writeback_log`、`sai_auto_trigger_counters`、`sai_event_inbox`。所有表含 `id`、`org_id`、`site_id`、`created_at`、`created_by`、`updated_at`、`deleted_at`；金额以分存储。
+业务表 7 张：`crm_leads`、`sai_assessment_tasks`、`sai_assessment_versions`、`sai_review_queue`、`sai_writeback_log`、`sai_auto_trigger_counters`、`sai_event_inbox`。所有表含 `id`、`org_id`、`site_id`、`created_at`、`created_by`、`updated_at`、`deleted_at`；金额以分存储。
+
+迁移链：`0001_initial` 建立 7 张业务表与全部唯一约束/索引；`0002_task_type` 在 `sai_assessment_tasks` 新增 `task_type VARCHAR(32) NOT NULL DEFAULT 'lead_assess'`，以服务器默认值回填存量任务，`trigger_type` 与既有触发链路不变。`uq_sai_counter_org_day`（配额计数按 org+日唯一）、`uq_sai_version_lead_no`、`ix_sai_event_inbox_event_id`（UNIQUE）在 PostgreSQL 16 实库由 `scripts/pg_probe.py` 复核。
 
 ```powershell
 $env:SAI_DATABASE_URL = "sqlite:///./sai_check.db"
@@ -244,21 +264,29 @@ python scripts/demo_flow.py
 python scripts/run_evidence.py
 ```
 
-最近一次实测：55 条用例全部通过，语句覆盖率 94%，`EXIT=0`。证据文件：
+最近一次实测（2026-12-19，`scripts/run_evidence.py` 共 12 个步骤全部 exit 0，`EVIDENCE_FAILURES=0`）：
 
-- `docs/evidence/pytest.log`：完整 pytest 输出与覆盖表
-- `docs/evidence/pytest-junit.xml`：JUnit 结果
-- `docs/evidence/coverage.xml`：覆盖率明细
-- `docs/evidence/alembic.log`、`docs/evidence/schema.txt`：迁移与 7 张表校验
+- SQLite 默认路径：`56 passed, 1 warning in 8.28s`，语句覆盖率 95%（1238 条语句，68 条未覆盖），`exit_code=0`。
+- PostgreSQL 16.16：在专用库 `a0_2558_r1` 上从空库执行 `alembic upgrade head`，日志确认 `PostgresqlImpl`、`Running upgrade -> 0001_initial`、`Running upgrade 0001_initial -> 0002_task_type`；随后全量 `56 passed, 1 warning in 149.16s (0:02:29)`，语句覆盖率 94%（1238 条语句，75 条未覆盖），`exit_code=0`。
+- 迁移回环：PostgreSQL 16 上 `downgrade base`、`downgrade 0001_initial`、再 `upgrade head` 均 exit 0；最终 `alembic_revision=0002_task_type`，`task_type` 为 `character varying NOT NULL DEFAULT 'lead_assess'`，`uq_sai_counter_org_day`、`uq_sai_version_lead_no` 与 `CREATE UNIQUE INDEX ix_sai_event_inbox_event_id` 均由实库查得。
+- 测试用假模型：两组全量测试均经 `ModelGatewayStub`（FakeLLM）返回确定性维度等级与证据；相关用例断言 `task_type=lead_assess`，以及模拟 `lead.created` 事件时间到任务创建、完成均不超过 1 分钟。
+
+证据文件（均由 `scripts/run_evidence.py` 落盘并清理本机路径）：
+
+- `docs/evidence/pytest.log`、`pytest-junit.xml`、`coverage.xml`：SQLite 全量 pytest 输出、JUnit 与覆盖率明细
+- `docs/evidence/alembic.log`、`schema.txt`：SQLite 迁移（0002_task_type）与 7 张表校验
+- `docs/evidence/pg16-version.log`、`pg16-schema.log`：`SELECT version()` 输出 16.16、数据库名、迁移版本、各表列数、`task_type` 列定义与唯一约束/索引实查
+- `docs/evidence/pg16-downgrade-base.log`、`pg16-alembic.log`、`pg16-downgrade.log`、`pg16-reupgrade.log`：空库→0001→0002 的真实升级，以及降级回环
+- `docs/evidence/pg16-pytest.log`、`pg16-pytest-junit.xml`、`pg16-coverage.xml`：PostgreSQL 16 全量 56 条输出、JUnit 与覆盖率
 - `docs/evidence/demo-flow.log`：自动触发、手动触发、改档确认、写回的端到端实跑输出
-- `docs/evidence/openapi-export.log` 与 `docs/openapi.json`：接口快照
-- `docs/evidence/verification.md`：命令、退出码与结果汇总
+- `docs/evidence/openapi-export.log` 与 `docs/openapi.json`：接口快照（10 个路径）
+- `docs/evidence/verification.md`：环境、命令、退出码与结果汇总
 
 ## 已知边界
 
-- 本机没有 PostgreSQL 实例，迁移与测试在 SQLite 上完成；SQL 使用 SQLAlchemy 2.0 通用表达式，未针对 PostgreSQL 方言做运行时实测。
+- PostgreSQL 16.16 已完成空库升级、降级回环与全量 56 条测试；SQLite 仍是默认零配置测试路径。条件更新配额扣减、唯一约束与唯一索引由同一套用例在两种数据库上验证，未做高并发压测。
 - 初判在请求内同步执行；生产可改为队列消费，任务状态机与幂等键已具备。
-- 模型网关为确定性规则桩，用于打通链路；真实模型接入需保持维度等级与证据结构。
+- 测试与演示使用确定性假模型 `ModelGatewayStub`（FakeLLM，`provider=s5-gw-stub`、`model=sai-lead-assess-v1`）；真实模型接入需保持维度等级与证据结构。
 - 事件签名密钥轮换、时间窗重放防护未实现；当前仅以 `event_id` 去重。
 
 ## 文档

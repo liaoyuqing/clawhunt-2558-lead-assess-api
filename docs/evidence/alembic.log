@@ -1,7 +1,8 @@
-$ C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe -m alembic upgrade head
+$ python -m alembic upgrade head
 exit_code=0
-recorded_at=2026-12-13T02:24:18.654573+00:00
+recorded_at=2026-12-19T07:26:54.198410+00:00
 
 INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
 INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
 INFO  [alembic.runtime.migration] Running upgrade  -> 0001_initial, Initial SAI lead assessment schema.
+INFO  [alembic.runtime.migration] Running upgrade 0001_initial -> 0002_task_type, Add task_type to assessment tasks; model tasks are lead_assess.

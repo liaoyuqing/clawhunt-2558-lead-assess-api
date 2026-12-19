@@ -10,7 +10,13 @@ from sqlalchemy.orm import Session
 from app.config import Settings
 from app.errors import ApiError
 from app.model_gateway import ModelGatewayStub
-from app.models import AssessmentTask, AssessmentVersion, CrmLead, ReviewQueueItem
+from app.models import (
+    TASK_TYPE_LEAD_ASSESS,
+    AssessmentTask,
+    AssessmentVersion,
+    CrmLead,
+    ReviewQueueItem,
+)
 from app.scorecard import (
     DIMENSIONS,
     DIMENSION_BY_KEY,
@@ -128,6 +134,7 @@ class AssessmentService:
             org_id=lead.org_id,
             site_id=lead.site_id,
             lead_id=lead.id,
+            task_type=TASK_TYPE_LEAD_ASSESS,
             trigger_type=trigger_type,
             trigger_ref=trigger_ref,
             status="queued",

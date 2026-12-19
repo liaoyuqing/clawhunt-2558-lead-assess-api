@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import select, update
 
-from app.models import CrmLead
+from app.models import AssessmentTask, CrmLead
 from tests.helpers import (
     ORG_A,
     ORG_B,
@@ -49,6 +49,18 @@ def test_manual_assessment_creates_version_and_review(client):
     # Manual triggering never consumes the automatic-trigger quota.
     assert body["quota"]["used"] == quota_before["used"]
     assert body["quota"]["manual_allowed"] is True
+
+
+def test_manual_task_is_lead_assess_type(client, app):
+    """Manual model tasks carry the same lead_assess type as event-driven ones."""
+    created = create_lead(client)
+    manual = assess(client, created["lead"]["lead_id"])
+    with app.state.session_factory() as session:
+        task = session.get(AssessmentTask, uuid.UUID(manual["task_id"]))
+    assert task is not None
+    assert task.task_type == "lead_assess"
+    assert task.trigger_type == "manual"
+    assert task.status == "succeeded"
 
 
 def test_assessment_read_model_lists_versions(client):
